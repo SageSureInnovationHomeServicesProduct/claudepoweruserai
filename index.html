@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Power User // Field Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --bg:#070a10;
+    --bg-panel:#0d1420;
+    --bg-panel-2:#0a0f17;
+    --line:rgba(94,234,212,0.14);
+    --line-soft:rgba(255,255,255,0.06);
+    --teal:#5eead4;
+    --teal-dim:#2f6f66;
+    --amber:#f2a865;
+    --text:#dce6ea;
+    --text-dim:#8291a0;
+    --mono:'JetBrains Mono', monospace;
+    --sans:'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.55;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:48px 48px;
+    pointer-events:none;
+    z-index:0;
+    opacity:0.5;
+    mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 75%);
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    background:linear-gradient(180deg, transparent 0%, rgba(94,234,212,0.02) 50%, transparent 100%);
+    background-size:100% 4px;
+    pointer-events:none;
+    z-index:0;
+    animation:scan 9s linear infinite;
+  }
+  @keyframes scan{
+    0%{ transform:translateY(-100%); }
+    100%{ transform:translateY(100%); }
+  }
+
+  a{color:inherit;}
+  ::selection{ background:var(--teal); color:#04110f; }
+  :focus-visible{ outline:2px solid var(--teal); outline-offset:3px; }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;
+    align-items:center;
+    gap:0.6em;
+    margin-bottom:1.1rem;
+  }
+  .eyebrow::before{ content:""; width:18px; height:1px; background:var(--teal); display:inline-block; }
+
+  h1,h2,h3{ font-family:var(--sans); font-weight:700; letter-spacing:-0.01em; line-height:1.15; }
+  code, .mono{ font-family:var(--mono); }
+  p{ color:var(--text-dim); max-width:60ch; }
+
+  .rail{
+    position:fixed; top:0; left:0; bottom:0; width:220px;
+    padding:2.4rem 0 2rem 2.2rem; z-index:50;
+    display:flex; flex-direction:column; justify-content:center; gap:0.35rem;
+    font-family:var(--mono);
+  }
+  .rail .brand{
+    position:absolute; top:2rem; left:2.2rem;
+    font-size:0.68rem; letter-spacing:0.14em; color:var(--text-dim); text-transform:uppercase;
+  }
+  .rail a{
+    display:flex; align-items:baseline; gap:0.6rem;
+    font-size:0.75rem; letter-spacing:0.06em; color:var(--text-dim);
+    text-decoration:none; padding:0.4rem 0 0.4rem 0.8rem;
+    transition:color 0.25s ease, transform 0.25s ease;
+    border-left:2px solid transparent;
+  }
+  .rail a .num{ color:var(--text-dim); opacity:0.7; }
+  .rail a.active{ color:var(--teal); border-left-color:var(--teal); transform:translateX(2px); }
+  .rail a.active .num{ color:var(--teal); opacity:1; }
+  .rail a:hover{ color:var(--text); }
+
+  main{ margin-left:220px; position:relative; z-index:1; }
+
+  @media (max-width:900px){
+    .rail{ display:none; }
+    main{ margin-left:0; }
+  }
+
+  .module{
+    min-height:100vh; padding:6rem 6vw 6rem 5vw;
+    display:flex; flex-direction:column; justify-content:center;
+    border-bottom:1px solid var(--line-soft);
+    opacity:0; transform:translateY(24px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .module.in-view{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .module{ opacity:1; transform:none; transition:none; }
+    body::after{ animation:none; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  .module-head{ max-width:900px; margin-bottom:2.6rem; }
+  .module-head h2{ font-size:clamp(1.6rem, 3vw, 2.4rem); margin-bottom:0.9rem; }
+
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; max-width:1100px; }
+  @media (max-width:800px){ .grid-2{ grid-template-columns:1fr; } }
+
+  .panel{ background:var(--bg-panel); border:1px solid var(--line-soft); border-radius:6px; padding:1.6rem 1.8rem; }
+  .panel h3{
+    font-family:var(--mono); font-size:0.85rem; letter-spacing:0.05em;
+    color:var(--teal); text-transform:uppercase; margin-bottom:0.9rem;
+  }
+  .panel ul{ list-style:none; }
+  .panel li{ color:var(--text-dim); font-size:0.94rem; padding:0.5rem 0; border-bottom:1px dashed var(--line-soft); }
+  .panel li:last-child{ border-bottom:none; }
+  .panel li strong{ color:var(--text); font-weight:600; }
+
+  .callout{
+    border:1px solid rgba(242,168,101,0.35);
+    background:rgba(242,168,101,0.06);
+    border-radius:6px; padding:1.1rem 1.4rem;
+    font-size:0.92rem; color:var(--text); max-width:900px; margin-top:1.4rem;
+  }
+  .callout .tag{
+    font-family:var(--mono); font-size:0.68rem; letter-spacing:0.1em;
+    color:var(--amber); text-transform:uppercase; display:block; margin-bottom:0.5rem;
+  }
+
+  table.cmp{ width:100%; border-collapse:collapse; max-width:1000px; font-size:0.9rem; }
+  table.cmp th, table.cmp td{ text-align:left; padding:0.85rem 1rem; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+  table.cmp th{ font-family:var(--mono); font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--teal); }
+  table.cmp td:first-child{ font-family:var(--mono); color:var(--text); white-space:nowrap; font-size:0.85rem;}
+  table.cmp td{ color:var(--text-dim); }
+
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:4rem 5vw; text-align:center; gap:3rem; border-bottom:1px solid var(--line-soft);
+  }
+  .hero-diagram{ width:100%; max-width:820px; display:flex; align-items:center; gap:0; }
+  .wire{ flex:1; position:relative; display:flex; flex-direction:column; gap:0.6rem; }
+  .wire-label{ font-family:var(--mono); font-size:0.65rem; letter-spacing:0.1em; color:var(--text-dim); text-transform:uppercase; }
+  .track{ position:relative; height:2px; background:var(--line); width:100%; overflow:visible; }
+  .packet{
+    position:absolute; top:50%; left:-10px; width:7px; height:7px; margin-top:-3.5px;
+    border-radius:50%; background:var(--teal); box-shadow:0 0 10px 1px rgba(94,234,212,0.8);
+    animation:flow 3.2s linear infinite; opacity:0;
+  }
+  @keyframes flow{
+    0%{ left:-10px; opacity:0; }
+    8%{ opacity:1; }
+    92%{ opacity:1; }
+    100%{ left:100%; opacity:0; }
+  }
+
+  .node{ position:relative; padding:0 1.6rem; display:flex; align-items:center; justify-content:center; }
+  .node-box{
+    position:relative; font-family:var(--mono); background:var(--bg-panel);
+    border:1px solid var(--teal); border-radius:8px; padding:1.1rem 1.8rem;
+    display:flex; flex-direction:column; align-items:center; gap:0.35rem;
+    animation:pulseGlow 3.2s ease-in-out infinite;
+  }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow:0 0 14px rgba(94,234,212,0.15); }
+    50%{ box-shadow:0 0 30px rgba(94,234,212,0.4); }
+  }
+  .node-title{ font-size:0.95rem; letter-spacing:0.14em; color:var(--teal); font-weight:700; }
+  .node-sub{ font-size:0.62rem; letter-spacing:0.06em; color:var(--text-dim); text-transform:uppercase; }
+
+  .hero h1{ font-size:clamp(2rem, 4.2vw, 3.4rem); max-width:16ch; }
+  .hero p.lead{ max-width:58ch; font-size:1.05rem; color:var(--text-dim); }
+  .hero .scope-tag{
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.1em; color:var(--text-dim);
+    text-transform:uppercase; border:1px solid var(--line-soft); padding:0.4rem 0.9rem; border-radius:20px;
+  }
+
+  .gauge-wrap{ max-width:700px; }
+  .gauge-shell{ background:var(--bg-panel); border:1px solid var(--line-soft); border-radius:8px; padding:1.8rem 2rem; }
+  input[type=range].gauge{
+    -webkit-appearance:none; width:100%; height:6px; border-radius:4px;
+    background:linear-gradient(90deg, var(--teal) 0%, var(--amber) 100%); outline:none; cursor:pointer;
+  }
+  input[type=range].gauge::-webkit-slider-thumb{
+    -webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+    background:var(--bg); border:3px solid var(--teal); cursor:pointer; box-shadow:0 0 10px rgba(94,234,212,0.5);
+  }
+  input[type=range].gauge::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:var(--bg); border:3px solid var(--teal); cursor:pointer;
+  }
+  .gauge-readout{ margin-top:1.3rem; font-family:var(--mono); font-size:0.8rem; letter-spacing:0.04em; }
+  .gauge-readout .state{ display:inline-block; padding:0.25rem 0.7rem; border-radius:4px; margin-bottom:0.6rem; font-weight:700; }
+  .gauge-desc{ color:var(--text-dim); font-size:0.88rem; max-width:55ch; }
+
+  .interlude{ background:linear-gradient(180deg, rgba(94,234,212,0.05), transparent 60%); }
+  .interlude .eyebrow{ color:var(--amber); }
+  .interlude .eyebrow::before{ background:var(--amber); }
+
+  .phase-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; max-width:1200px; margin-top:1rem; }
+  @media (max-width:1000px){ .phase-row{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:600px){ .phase-row{ grid-template-columns:1fr; } }
+
+  .phase-card{
+    background:var(--bg-panel); border:1px solid var(--line-soft); border-radius:6px;
+    padding:1.3rem 1.3rem; cursor:pointer; transition:border-color 0.25s ease, transform 0.2s ease;
+    display:flex; flex-direction:column; gap:0.6rem;
+  }
+  .phase-card:hover, .phase-card:focus-visible{ border-color:var(--teal); transform:translateY(-3px); }
+  .phase-card .p-num{ font-family:var(--mono); font-size:0.7rem; color:var(--teal); }
+  .phase-card .p-title{ font-weight:700; font-size:1.02rem; }
+  .phase-card .p-tool{ font-family:var(--mono); font-size:0.68rem; letter-spacing:0.06em; color:var(--amber); text-transform:uppercase; }
+  .phase-card .p-detail{
+    font-size:0.85rem; color:var(--text-dim); max-height:0; overflow:hidden;
+    transition:max-height 0.35s ease, margin-top 0.35s ease; margin-top:0;
+  }
+  .phase-card.open .p-detail{ max-height:280px; margin-top:0.3rem; }
+
+  .workshop-input{ margin-top:2.2rem; max-width:700px; }
+  .workshop-input label{
+    display:block; font-family:var(--mono); font-size:0.72rem; letter-spacing:0.08em;
+    color:var(--text-dim); text-transform:uppercase; margin-bottom:0.6rem;
+  }
+  .workshop-input .row{ display:flex; gap:0.6rem; flex-wrap:wrap; }
+  .workshop-input input[type=text]{
+    flex:1; min-width:220px; background:var(--bg-panel-2); border:1px solid var(--line-soft);
+    color:var(--text); padding:0.7rem 0.9rem; border-radius:5px; font-family:var(--sans); font-size:0.92rem;
+  }
+  .workshop-input button, .btn{
+    background:transparent; border:1px solid var(--teal); color:var(--teal);
+    font-family:var(--mono); font-size:0.75rem; letter-spacing:0.06em; text-transform:uppercase;
+    padding:0.7rem 1.2rem; border-radius:5px; cursor:pointer; transition:background 0.2s ease, color 0.2s ease;
+  }
+  .workshop-input button:hover, .btn:hover{ background:var(--teal); color:#04110f; }
+  #workshopEcho{ margin-top:1rem; font-family:var(--mono); font-size:0.85rem; color:var(--text-dim); min-height:1.4em; }
+  #workshopEcho .hi{ color:var(--teal); }
+
+  .diff-list{ max-width:900px; }
+  .diff-row{
+    display:grid; grid-template-columns:1fr 20px 1fr; gap:1rem; align-items:center;
+    padding:0.9rem 0; border-bottom:1px dashed var(--line-soft); font-size:0.92rem;
+  }
+  .diff-row .bad{ color:var(--text-dim); }
+  .diff-row .bad::before{ content:"\2013 "; color:var(--amber); font-family:var(--mono); }
+  .diff-row .good{ color:var(--text); }
+  .diff-row .good::before{ content:"+ "; color:var(--teal); font-family:var(--mono); }
+  .diff-row .arrow{ color:var(--text-dim); text-align:center; font-family:var(--mono); }
+
+  .checklist-shell{ max-width:700px; background:var(--bg-panel); border:1px solid var(--line-soft); border-radius:8px; padding:1.8rem 2rem; }
+  .progress-track{
+    width:100%; height:8px; background:var(--bg-panel-2); border-radius:5px;
+    overflow:hidden; margin-bottom:1.5rem; border:1px solid var(--line-soft);
+  }
+  .progress-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--teal), var(--amber)); transition:width 0.4s ease; }
+  .check-item{ display:flex; align-items:center; gap:0.8rem; padding:0.6rem 0; font-size:0.92rem; cursor:pointer; }
+  .check-item input{ accent-color:var(--teal); width:16px; height:16px; cursor:pointer; }
+  .check-item.done label{ color:var(--text-dim); text-decoration:line-through; }
+  #celebrate{ margin-top:1.2rem; font-family:var(--mono); font-size:0.85rem; color:var(--teal); opacity:0; transition:opacity 0.4s ease; }
+  #celebrate.show{ opacity:1; }
+
+  footer{ padding:3rem 5vw 5rem; font-family:var(--mono); font-size:0.7rem; color:var(--text-dim); letter-spacing:0.06em; }
+
+  /* ---------- Screenshot triggers ---------- */
+  .shot-row{ display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.8rem; max-width:1000px; }
+  .shot-btn{
+    display:inline-flex; align-items:center; gap:0.55rem;
+    background:var(--bg-panel-2); border:1px solid var(--line);
+    color:var(--text-dim); font-family:var(--mono); font-size:0.7rem;
+    letter-spacing:0.08em; text-transform:uppercase;
+    padding:0.55rem 0.95rem; border-radius:5px; cursor:pointer;
+    transition:border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .shot-btn::before{ content:"\2750"; color:var(--teal); font-size:0.95em; }
+  .shot-btn:hover{ border-color:var(--teal); color:var(--text); transform:translateY(-1px); }
+  .shot-btn.shot-inline{ margin-top:0.6rem; padding:0.4rem 0.75rem; font-size:0.64rem; }
+
+  /* Inline underlined text that opens a screenshot */
+  .shot-link{
+    background:none; border:none; padding:0; margin:0;
+    font:inherit; color:inherit; text-align:left; cursor:pointer;
+    text-decoration:underline; text-decoration-style:dotted;
+    text-decoration-color:var(--teal); text-decoration-thickness:1px;
+    text-underline-offset:3px;
+    transition:color 0.2s ease;
+  }
+  .shot-link:hover{ color:var(--teal); }
+  .callout .shot-link{ text-decoration-color:var(--amber); }
+  .callout .shot-link:hover{ color:#ffc48a; }
+
+  /* ---------- Lightbox ---------- */
+  .lb-overlay{
+    position:fixed; inset:0; z-index:200;
+    background:rgba(4,7,12,0.9);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center;
+    padding:3vh 3vw;
+  }
+  .lb-overlay.open{ display:flex; }
+  .lb-frame{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:8px;
+    width:100%; max-width:min(1100px, 94vw); max-height:92vh;
+    display:flex; flex-direction:column; overflow:hidden;
+    box-shadow:0 0 60px rgba(94,234,212,0.12);
+  }
+  .lb-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:0.8rem 1.1rem; border-bottom:1px solid var(--line-soft); font-family:var(--mono);
+  }
+  .lb-title{ font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--teal); }
+  .lb-close{
+    background:transparent; border:1px solid var(--line-soft); color:var(--text-dim);
+    font-family:var(--mono); font-size:0.75rem; padding:0.3rem 0.75rem; border-radius:4px; cursor:pointer;
+    transition:border-color 0.2s ease, color 0.2s ease;
+  }
+  .lb-close:hover{ border-color:var(--amber); color:var(--amber); }
+  .lb-body{
+    position:relative; overflow:auto; background:var(--bg-panel-2);
+    display:flex; align-items:center; justify-content:center; min-height:220px; flex:1;
+  }
+  .lb-body img{ max-width:100%; max-height:70vh; display:block; }
+  .lb-missing{
+    display:none; padding:3rem 2rem; text-align:center;
+    font-family:var(--mono); font-size:0.8rem; color:var(--text-dim); line-height:2;
+  }
+  .lb-missing code{ color:var(--amber); background:rgba(242,168,101,0.08); padding:0.15em 0.5em; border-radius:4px; }
+  .lb-foot{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:0.85rem 1.1rem; border-top:1px solid var(--line-soft);
+  }
+  .lb-caption{ font-size:0.85rem; color:var(--text-dim); max-width:65ch; }
+  .lb-nav{ display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+  .lb-nav button{
+    background:transparent; border:1px solid var(--line-soft); color:var(--text-dim);
+    padding:0.35rem 0.85rem; border-radius:4px; cursor:pointer;
+    font-family:var(--mono); font-size:0.75rem;
+    transition:border-color 0.2s ease, color 0.2s ease;
+  }
+  .lb-nav button:hover:not(:disabled){ border-color:var(--teal); color:var(--teal); }
+  .lb-nav button:disabled{ opacity:0.3; cursor:default; }
+  .lb-count{ font-family:var(--mono); font-size:0.7rem; color:var(--text-dim); letter-spacing:0.06em; }
+  @media (max-width:600px){
+    .lb-foot{ flex-direction:column; align-items:flex-start; }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="rail" aria-label="Section navigation">
+  <span class="brand">FIELD MANUAL</span>
+  <a href="#sec-01"><span class="num">01</span> SYSTEM</a>
+  <a href="#sec-02"><span class="num">02</span> FATIGUE</a>
+  <a href="#sec-03"><span class="num">03</span> MEMORY</a>
+  <a href="#sec-04"><span class="num">04</span> TIERS</a>
+  <a href="#sec-05"><span class="num">05</span> SKILLS</a>
+  <a href="#sec-06"><span class="num">06</span> WORKSHOP</a>
+  <a href="#sec-07"><span class="num">07</span> TOKENS</a>
+  <a href="#sec-08"><span class="num">08</span> PLAY</a>
+</nav>
+
+<main>
+
+  <section class="hero" aria-label="Introduction">
+    <span class="scope-tag">chat + cowork — the web / desktop app</span>
+    <div class="hero-diagram" aria-hidden="true">
+      <div class="wire wire-in">
+        <span class="wire-label">input / context</span>
+        <div class="track">
+          <div class="packet" style="animation-delay:0s"></div>
+          <div class="packet" style="animation-delay:0.8s"></div>
+          <div class="packet" style="animation-delay:1.6s"></div>
+          <div class="packet" style="animation-delay:2.4s"></div>
+        </div>
+      </div>
+      <div class="node">
+        <div class="node-box">
+          <span class="node-title">CLAUDE</span>
+          <span class="node-sub">context window // active</span>
+        </div>
+      </div>
+      <div class="wire wire-out">
+        <div class="track">
+          <div class="packet" style="animation-delay:0.4s"></div>
+          <div class="packet" style="animation-delay:2.0s"></div>
+        </div>
+        <span class="wire-label" style="text-align:right; display:block;">response</span>
+      </div>
+    </div>
+    <h1>Becoming a Power User of Claude</h1>
+    <p class="lead">A field manual for the innovation team — how Claude actually works, where it breaks down, and how to set it up so it works for our programs, not against them.</p>
+  </section>
+
+  <section class="module" id="sec-01">
+    <div class="module-head">
+      <span class="eyebrow">01 // System</span>
+      <h2>Every message, Claude re-reads everything from the start</h2>
+      <p>There's no persistent memory mid-chat the way a person has it. Before Claude answers, it re-reads the entire conversation from the very beginning — every file, every instruction, every prior message. There's a limit to how much it can re-read at once. Pass that limit, and older parts start getting compressed or dropped, and the answers get noticeably worse.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>What gets re-read every time</h3>
+        <ul>
+          <li><strong>System instructions</strong> — how Claude is configured to behave</li>
+          <li><strong>Uploaded data</strong> — inspection files, decks, datasets</li>
+          <li><strong>Memory</strong> — whatever's been retained about you or the Project</li>
+          <li><strong>Skills</strong> — any workflow loaded in for the task</li>
+          <li><strong>The conversation itself</strong> — every message so far</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Why it matters</h3>
+        <ul>
+          <li><strong>One shared budget.</strong> These all compete for the same space — the context window.</li>
+          <li><strong>More isn't better.</strong> As the re-read gets longer, recall and accuracy degrade.</li>
+          <li><strong>Anthropic calls this "context rot."</strong> The signal doesn't get clearer with more in the conversation — it gets noisier.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="shot-row">
+      <button class="shot-btn"
+        data-shots="img/01-context-window.png"
+        data-captions="Everything in one conversation — instructions, files, memory, and every message — shares a single context window."
+        data-title="01 // Context Window">View screenshot — the context window</button>
+    </div>
+  </section>
+
+  <section class="module" id="sec-02">
+    <div class="module-head">
+      <span class="eyebrow">02 // Context Fatigue</span>
+      <h2>Why a great chat goes soft</h2>
+      <p>The symptom you'll recognize: 90 messages into a strategy brainstorm, Claude starts contradicting a tradeoff it already ruled out, or re-asks something you already answered. It's not getting tired — the conversation it has to re-read has gotten too long and too full.</p>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge-shell">
+        <label for="fatigueRange" class="mono" style="font-size:0.72rem; letter-spacing:0.08em; color:var(--text-dim); text-transform:uppercase; display:block; margin-bottom:1rem;">Drag to lengthen the conversation</label>
+        <input type="range" min="0" max="100" value="15" class="gauge" id="fatigueRange" aria-describedby="gaugeReadout">
+        <div class="gauge-readout" id="gaugeReadout">
+          <span class="state" id="gaugeState">FRESH</span>
+          <div class="gauge-desc" id="gaugeDesc">Full recall. Sharp, specific answers. Every instruction still in view.</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:2.4rem;">
+      <div class="panel">
+        <h3>What causes it</h3>
+        <ul>
+          <li>One chat covering several unrelated programs</li>
+          <li>Re-pasting the same dataset repeatedly</li>
+          <li>Long back-and-forth debugging or iteration loops</li>
+          <li>Large uploaded files that stay in view the whole thread</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>How to avoid it</h3>
+        <ul>
+          <li>One program, one conversation — start fresh when you pivot topics</li>
+          <li>Put stable, reused context in a Project instead of re-pasting it</li>
+          <li>Ask for a handoff summary before ending a long session, paste it into the new chat</li>
+          <li>Let Skills carry recurring instructions instead of long-lived chat history</li>
+        </ul>
+      </div>
+    </div>
+    <div class="shot-row">
+      <button class="shot-btn"
+        data-shots="img/02-long-chat-symptom.png|img/02-handoff-summary.png"
+        data-captions="A long thread going soft — Claude re-asking something already answered.|Asking for a handoff summary at the end of a long session, ready to paste into a fresh chat."
+        data-title="02 // Context Fatigue">View screenshots — fatigue + the handoff trick</button>
+    </div>
+  </section>
+
+  <section class="module" id="sec-03">
+    <div class="module-head">
+      <span class="eyebrow">03 // Memory</span>
+      <h2>Four pools. They don't talk to each other.</h2>
+      <p>Knowing which pool you're in explains most "why doesn't Claude remember that?" moments.</p>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr><th>Layer</th><th>Applies to</th><th>What it is</th><th>Best for</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><button class="shot-link"
+          data-shots="img/Global memory.png"
+          data-captions="Global chat memory — the auto-generated synthesis of your standalone chats."
+          data-title="03 // Global Chat Memory">Global chat memory</button></td><td>Chat only</td><td>Auto-generated synthesis of your standalone chats, refreshed ~every 24h</td><td>General working style, recurring personal context</td></tr>
+        <tr><td><button class="shot-link"
+          data-shots="img/Project memory.png|img/project memory 2.png"
+          data-captions="Project memory — a separate memory space built only from that Chat Project's conversations.|Project memory in action — program context staying clean and undiluted."
+          data-title="03 // Project Memory">Project memory</button></td><td>Chat only</td><td>Separate memory space, built only from that Chat Project's conversations</td><td>Keeping one program's context clean and undiluted</td></tr>
+        <tr><td>Memory edits</td><td>Shared / global</td><td>Explicit "remember / forget" facts, capped at 30 entries</td><td>Stable, non-obvious facts that must never fade</td></tr>
+        <tr><td>Incognito chat</td><td>Chat only</td><td>A temporary chat, never summarized into memory</td><td>Sensitive or one-off conversations</td></tr>
+        <tr><td>Cowork Project memory</td><td>Cowork only</td><td>Persists only inside a Cowork Project — a standalone Cowork session retains no memory at all</td><td>Recurring work in the same folder, across sessions</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <button class="tag shot-link"
+        data-shots="img/Import chat project to cowork.png|img/New task with project attached.png"
+        data-captions="Bridging the gap — importing a Chat Project into Cowork.|Starting a new Cowork task with the Project attached."
+        data-title="03 // The Gap Between Them">The gap between them</button>
+      A Cowork Project's memory is separate from a Chat Project's memory, even for the exact same initiative. "One program, one Project" isn't quite enough if you use both tools — it's really one program, two Projects, two memories. Bridge the gap with shared instructions, shared knowledge docs, shared connectors, or a Skill — those four travel between Chat and Cowork; memory itself doesn't.
+    </div>
+  </section>
+
+  <section class="module" id="sec-04">
+    <div class="module-head">
+      <span class="eyebrow">04 // The Tiers</span>
+      <h2>Match the tool to the task</h2>
+      <p>Most people run everything through blank-slate chat, when half their work belongs in a configured Project or handed to Cowork as a finished deliverable.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Chat — thinking</h3>
+        <ul>
+          <li><strong>Project knowledge</strong> — upload standing reference docs once; Claude pulls the relevant pieces per query</li>
+          <li><strong>Project instructions</strong> — standing guidance every chat in that Project inherits</li>
+          <li><strong>Project memory</strong> — builds separately per Project, so programs don't bleed into each other</li>
+          <li><strong>Connectors</strong> — Drive, Gmail, Confluence, GitHub, Slack — real context, no uploads</li>
+          <li><strong>Artifacts</strong> — a live side-panel for docs, decks-as-code, diagrams you can iterate on</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Cowork — doing</h3>
+        <ul>
+          <li>Point it at a real folder — it reads, edits, and creates files directly</li>
+          <li><strong>Cowork Projects</strong> — the only place Cowork memory persists</li>
+          <li><strong>Sub-agent coordination</strong> — one job splits into parallel workstreams automatically</li>
+          <li><strong>Scheduled tasks</strong> — <code>/schedule</code> a recurring pull, scan, or report</li>
+          <li><strong>Permission modes</strong> — ask-before-acting vs. act-without-asking, your safety knob</li>
+        </ul>
+      </div>
+    </div>
+    <div class="shot-row">
+      <button class="shot-btn"
+        data-shots="img/04-project-setup.png|img/04-connectors.png"
+        data-captions="A configured Chat Project — instructions and knowledge docs loaded once, inherited by every chat.|Connectors panel — Drive, Confluence, Slack pulling real context without uploads."
+        data-title="04 // Chat Projects">View screenshots — Project setup</button>
+      <button class="shot-btn"
+        data-shots="img/04-cowork-session.png|img/04-cowork-schedule.png"
+        data-captions="Cowork pointed at a real folder, editing files directly.|Setting up a scheduled recurring task with /schedule."
+        data-title="04 // Cowork">View screenshots — Cowork in action</button>
+    </div>
+  </section>
+
+  <section class="module" id="sec-05">
+    <div class="module-head">
+      <span class="eyebrow">05 // Skills</span>
+      <h2>Build once. Reuse everywhere.</h2>
+      <p>A Skill is a small folder that teaches Claude a repeatable workflow — your strategy-deck format, your memo structure, your brainstorming method. It loads automatically when relevant, and only loads what it needs — so it doesn't eat context the way re-pasting instructions every chat would.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>What a good skill is made of</h3>
+        <ul>
+          <li><strong>Domain knowledge</strong> — what our team knows that Claude doesn't</li>
+          <li><strong>Step-by-step procedure</strong> — the repeatable workflow itself</li>
+          <li><strong>Prompt iteration</strong> — refined over time as you notice it under- or over-triggering</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Create with Claude — ~5 min, no files</h3>
+        <ul>
+          <li>Customize → Skills → <strong>+</strong> → Create skill → Create with Claude</li>
+          <li>Describe your process in plain language; upload any templates you want baked in</li>
+          <li>Claude interviews you, writes the SKILL.md, packages it</li>
+          <li>Test it — watch for "Using [skill name]" — refine until it triggers right</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <span class="tag">The one thing that matters most</span>
+      The description field is what Claude scans to decide whether to load the skill. Be specific and a little "pushy" with trigger phrases — Claude tends to under-trigger skills, so naming the exact triggers fixes most misfires.
+    </div>
+    <div class="shot-row">
+      <button class="shot-btn"
+        data-shots="img/05-create-skill.png|img/05-skill-triggered.png"
+        data-captions="Create with Claude — describing a workflow in plain language and letting Claude write the SKILL.md.|A skill firing in a real chat: the 'Using [skill name]' indicator to watch for."
+        data-title="05 // Skills">View screenshots — creating + triggering a skill</button>
+    </div>
+  </section>
+
+  <section class="module interlude" id="sec-06">
+    <div class="module-head">
+      <span class="eyebrow">06 // Let's Work Together</span>
+      <h2>Time to implement</h2>
+      <p>Our work moves through four phases on nearly every program. Let's map the tools we just covered onto real work — click a phase to see how it plays out.</p>
+    </div>
+    <div class="phase-row">
+      <div class="phase-card" tabindex="0" role="button" aria-expanded="false">
+        <span class="p-num">PHASE 1</span>
+        <span class="p-title">Knowledge Gathering</span>
+        <span class="p-tool">Chat + Search + Connectors</span>
+        <div class="p-detail">Researching contractor licensing before a pilot expansion. Use Chat with web search for current, verifiable facts — verify regulatory claims with a second search. Pull existing research straight from Confluence via connector instead of copy-pasting old docs.
+          <button class="shot-btn shot-inline"
+            data-shots="img/06-phase1-research.png"
+            data-captions="Web search + Confluence connector answering a licensing question with sources."
+            data-title="Phase 1 // Knowledge Gathering">View screenshot</button>
+        </div>
+      </div>
+      <div class="phase-card" tabindex="0" role="button" aria-expanded="false">
+        <span class="p-num">PHASE 2</span>
+        <span class="p-title">Brainstorming</span>
+        <span class="p-tool">Chat, inside a Project</span>
+        <div class="p-detail">Exploring how to structure a contractor ecosystem with no industry precedent. Chat inside a Project so team-baseline instructions are already loaded — no false "industry standard" claims. Run a Researcher → Skeptic → Strategist lens pass.
+          <button class="shot-btn shot-inline"
+            data-shots="img/06-phase2-brainstorm.png"
+            data-captions="A lens-pass brainstorm inside a Project — Researcher, Skeptic, Strategist takes on one idea."
+            data-title="Phase 2 // Brainstorming">View screenshot</button>
+        </div>
+      </div>
+      <div class="phase-card" tabindex="0" role="button" aria-expanded="false">
+        <span class="p-num">PHASE 3</span>
+        <span class="p-title">Data Analysis</span>
+        <span class="p-tool">Cowork, on real files</span>
+        <div class="p-detail">Reconciling inspection codes across three naming systems. This is Cowork territory — point it at the actual files, let it build and update a real spreadsheet with the reconciliation logic. Chat only for a quick spot-check.
+          <button class="shot-btn shot-inline"
+            data-shots="img/06-phase3-cowork.png"
+            data-captions="Cowork reconciling inspection codes across files and writing the result to a real spreadsheet."
+            data-title="Phase 3 // Data Analysis">View screenshot</button>
+        </div>
+      </div>
+      <div class="phase-card" tabindex="0" role="button" aria-expanded="false">
+        <span class="p-num">PHASE 4</span>
+        <span class="p-title">Implementation Path</span>
+        <span class="p-tool">Chat → verify → Cowork</span>
+        <div class="p-detail">Turning pilot performance data into a go/no-go recommendation. Draft the memo in a Chat Project, then run the fresh-Claude verification trick — paste it into a new chat and ask what a skeptical exec would ask that it doesn't answer. Cowork turns the approved memo into the deck.
+          <button class="shot-btn shot-inline"
+            data-shots="img/06-phase4-verify.png"
+            data-captions="The fresh-Claude verification trick — a new chat critiquing the memo like a skeptical exec."
+            data-title="Phase 4 // Implementation Path">View screenshot</button>
+        </div>
+      </div>
+    </div>
+    <div class="workshop-input">
+      <label for="taskInput">Your turn — name one skill you have used and would like to share with the team</label>
+      <div class="row">
+        <input type="text" id="taskInput" placeholder="e.g. a skill for formatting exec updates">
+        <button id="logTask">Log it</button>
+      </div>
+      <div id="workshopEcho"></div>
+    </div>
+  </section>
+
+  <section class="module" id="sec-07">
+    <div class="module-head">
+      <span class="eyebrow">07 // Token Optimization</span>
+      <h2>Spend the budget on purpose</h2>
+      <p>Every one of these choices adds more or less to what Claude has to re-read each time. Small habits, compounding effect.</p>
+    </div>
+    <div class="diff-list">
+      <div class="diff-row"><span class="bad">Paste a CSV / JSON inline</span><span class="arrow">→</span><span class="good">Upload the file</span></div>
+      <div class="diff-row"><span class="bad">Vague ask — "what do you think of this?"</span><span class="arrow">→</span><span class="good">Scoped ask — "3 themes, ranked by frequency"</span></div>
+      <div class="diff-row"><span class="bad">One giant chat for everything</span><span class="arrow">→</span><span class="good">Split by program and phase</span></div>
+      <div class="diff-row"><span class="bad">Re-typing a doc every revision</span><span class="arrow">→</span><span class="good">Iterate on one Artifact</span></div>
+      <div class="diff-row"><span class="bad">Micromanaging Cowork step by step</span><span class="arrow">→</span><span class="good">Give it a full task and let it run</span></div>
+      <div class="diff-row"><span class="bad">Re-uploading the same reference doc each session</span><span class="arrow">→</span><span class="good">Put it in Project knowledge, once</span></div>
+    </div>
+    <div class="callout">
+      <span class="tag">Cowork-specific</span>
+      Cowork uses more of your usage allocation than chat per session. Batch related work into one session rather than several small ones — chat for thinking and quick Q&A, Cowork for multi-step, file-heavy, repeatable work.
+    </div>
+    <div class="shot-row">
+      <button class="shot-btn"
+        data-shots="img/07-project-knowledge.png|img/07-artifact-iterate.png"
+        data-captions="Project knowledge — reference docs uploaded once, pulled in per query instead of re-uploaded per session.|Iterating on one Artifact instead of re-typing the doc every revision."
+        data-title="07 // Token Optimization">View screenshots — the good habits</button>
+    </div>
+  </section>
+
+  <section class="module" id="sec-08">
+    <div class="module-head">
+      <span class="eyebrow">08 // Power Mode</span>
+      <h2>Become a power user</h2>
+      <p>One quick round. Build the setup, live.</p>
+    </div>
+
+    <div style="margin-bottom:3rem;">
+      <h3 class="mono" style="font-size:0.8rem; letter-spacing:0.08em; color:var(--text-dim); text-transform:uppercase; margin-bottom:1rem;">Build your setup</h3>
+      <div class="checklist-shell">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div id="checklistItems"></div>
+        <div id="celebrate">✓ SETUP COMPLETE — you're configured, not blank-slate.</div>
+      </div>
+      <div class="shot-row">
+        <button class="shot-btn"
+          data-shots="img/08-power-setup.png"
+          data-captions="A fully configured setup — Project, instructions, knowledge, memory, connector, and a first Skill."
+          data-title="08 // Power Mode">View screenshot — the finished setup</button>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>
+    Claude Power User Field Manual — innovation team edition. Feature specifics reflect Claude as of mid-2026 and are evolving — confirm current details at support.claude.com before wider rollout.
+  </footer>
+
+</main>
+
+<!-- ---------- Screenshot lightbox ---------- -->
+<div class="lb-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <div class="lb-frame">
+    <div class="lb-bar">
+      <span class="lb-title" id="lbTitle">SCREENSHOT</span>
+      <button class="lb-close" id="lbClose" aria-label="Close screenshot viewer">ESC / CLOSE ✕</button>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" alt="" >
+      <div class="lb-missing" id="lbMissing"></div>
+    </div>
+    <div class="lb-foot">
+      <span class="lb-caption" id="lbCaption"></span>
+      <div class="lb-nav">
+        <button id="lbPrev" aria-label="Previous screenshot">‹ PREV</button>
+        <span class="lb-count" id="lbCount"></span>
+        <button id="lbNext" aria-label="Next screenshot">NEXT ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var sections = document.querySelectorAll('.module');
+  var navLinks = document.querySelectorAll('.rail a');
+
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        var id = entry.target.getAttribute('id');
+        navLinks.forEach(function(a){
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { threshold: 0.35 });
+  sections.forEach(function(s){ obs.observe(s); });
+
+  var range = document.getElementById('fatigueRange');
+  var stateEl = document.getElementById('gaugeState');
+  var descEl = document.getElementById('gaugeDesc');
+
+  function updateGauge(v){
+    var pct = Number(v);
+    var teal = [94,234,212], amber = [242,168,101];
+    var t, state, desc, color;
+    if(pct < 34){
+      state = 'FRESH'; t = pct/34;
+      desc = 'Full recall. Sharp, specific answers. Every instruction still in view.';
+      color = teal;
+    } else if(pct < 67){
+      state = 'CROWDED'; t = (pct-34)/33;
+      desc = 'Earlier detail starts to blur. Answers get a little more generic.';
+      color = [ Math.round(teal[0]+(amber[0]-teal[0])*t), Math.round(teal[1]+(amber[1]-teal[1])*t), Math.round(teal[2]+(amber[2]-teal[2])*t) ];
+    } else {
+      state = 'DEGRADED'; t = 1;
+      desc = 'Contradictions. Re-asked questions. Generic language creeps in. Time for a fresh chat.';
+      color = amber;
+    }
+    stateEl.textContent = state;
+    var rgb = 'rgb(' + color[0] + ',' + color[1] + ',' + color[2] + ')';
+    stateEl.style.color = rgb;
+    stateEl.style.border = '1px solid ' + rgb;
+    stateEl.style.background = 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ',0.1)';
+    descEl.textContent = desc;
+  }
+  range.addEventListener('input', function(){ updateGauge(this.value); });
+  updateGauge(range.value);
+
+  document.querySelectorAll('.phase-card').forEach(function(card){
+    function toggle(){
+      var isOpen = card.classList.toggle('open');
+      card.setAttribute('aria-expanded', isOpen);
+    }
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+    });
+  });
+
+  var taskInput = document.getElementById('taskInput');
+  var logBtn = document.getElementById('logTask');
+  var echo = document.getElementById('workshopEcho');
+  logBtn.addEventListener('click', function(){
+    var v = taskInput.value.trim();
+    if(!v) return;
+    echo.innerHTML = 'Logged: <span class="hi">"' + v.replace(/</g,'&lt;') + '"</span> — tell the room how you use it, and we\'ll see if it\'s worth building into a shared Skill.';
+    taskInput.value = '';
+  });
+  taskInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ logBtn.click(); } });
+
+  var steps = [
+    "Create a Project for your program",
+    "Add Project instructions (paste the team baseline, then personalize)",
+    "Upload 5\u201310 key reference docs to Project knowledge",
+    "Turn on Memory in Settings \u2192 Capabilities",
+    "Set up Cowork with your global instructions",
+    "Connect a data source \u2014 Drive, Confluence, or Slack",
+    "Create your first Skill with \u201cCreate with Claude\u201d"
+  ];
+  var checklistItems = document.getElementById('checklistItems');
+  var progressFill = document.getElementById('progressFill');
+  var celebrate = document.getElementById('celebrate');
+
+  steps.forEach(function(label, i){
+    var row = document.createElement('div');
+    row.className = 'check-item';
+    row.innerHTML = '<input type="checkbox" id="step' + i + '"><label for="step' + i + '">' + label + '</label>';
+    checklistItems.appendChild(row);
+  });
+
+  checklistItems.addEventListener('change', function(){
+    var boxes = checklistItems.querySelectorAll('input[type=checkbox]');
+    var done = 0;
+    boxes.forEach(function(b){
+      b.closest('.check-item').classList.toggle('done', b.checked);
+      if(b.checked) done++;
+    });
+    var pct = Math.round((done / boxes.length) * 100);
+    progressFill.style.width = pct + '%';
+    celebrate.classList.toggle('show', pct === 100);
+  });
+
+  /* ---------- Screenshot lightbox ---------- */
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbMissing = document.getElementById('lbMissing');
+  var lbTitle = document.getElementById('lbTitle');
+  var lbCaption = document.getElementById('lbCaption');
+  var lbCount = document.getElementById('lbCount');
+  var lbPrev = document.getElementById('lbPrev');
+  var lbNext = document.getElementById('lbNext');
+  var lbClose = document.getElementById('lbClose');
+
+  var gallery = { shots: [], captions: [], idx: 0 };
+  var lastTrigger = null;
+
+  function renderShot(){
+    var src = gallery.shots[gallery.idx];
+    var cap = gallery.captions[gallery.idx] || '';
+    lbMissing.style.display = 'none';
+    lbImg.style.display = 'block';
+    lbImg.alt = cap || 'Screenshot';
+    lbImg.src = src;
+    lbCaption.textContent = cap;
+    if(gallery.shots.length > 1){
+      lbCount.textContent = (gallery.idx + 1) + ' / ' + gallery.shots.length;
+      lbPrev.style.display = lbNext.style.display = 'inline-block';
+      lbCount.style.display = 'inline';
+      lbPrev.disabled = gallery.idx === 0;
+      lbNext.disabled = gallery.idx === gallery.shots.length - 1;
+    } else {
+      lbPrev.style.display = lbNext.style.display = 'none';
+      lbCount.style.display = 'none';
+    }
+  }
+
+  lbImg.addEventListener('error', function(){
+    lbImg.style.display = 'none';
+    lbMissing.style.display = 'block';
+    lbMissing.innerHTML = 'SCREENSHOT NOT UPLOADED YET<br>Add the file <code>' + gallery.shots[gallery.idx] + '</code> to the repo and it will appear here.';
+  });
+
+  function openLightbox(btn){
+    gallery.shots = (btn.getAttribute('data-shots') || '').split('|').map(function(s){ return s.trim(); }).filter(Boolean);
+    gallery.captions = (btn.getAttribute('data-captions') || '').split('|').map(function(s){ return s.trim(); });
+    gallery.idx = 0;
+    if(!gallery.shots.length) return;
+    lbTitle.textContent = btn.getAttribute('data-title') || 'SCREENSHOT';
+    lastTrigger = btn;
+    renderShot();
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+
+  function closeLightbox(){
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    lbImg.src = '';
+    if(lastTrigger){ lastTrigger.focus(); lastTrigger = null; }
+  }
+
+  document.querySelectorAll('[data-shots]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); /* keep phase cards from toggling */
+      openLightbox(btn);
+    });
+    btn.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); openLightbox(btn); }
+    });
+  });
+
+  lbPrev.addEventListener('click', function(){ if(gallery.idx > 0){ gallery.idx--; renderShot(); } });
+  lbNext.addEventListener('click', function(){ if(gallery.idx < gallery.shots.length - 1){ gallery.idx++; renderShot(); } });
+  lbClose.addEventListener('click', closeLightbox);
+  lb.addEventListener('click', function(e){ if(e.target === lb){ closeLightbox(); } });
+  document.addEventListener('keydown', function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key === 'Escape'){ closeLightbox(); }
+    if(e.key === 'ArrowLeft' && gallery.idx > 0){ gallery.idx--; renderShot(); }
+    if(e.key === 'ArrowRight' && gallery.idx < gallery.shots.length - 1){ gallery.idx++; renderShot(); }
+  });
+
+})();
+</script>
+</body>
+</html>
